@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { areas, buildParts, education, jobs, LINKEDIN, profile, REPO, skills, timeline, type Job } from '../data/profile';
+import { apiEndpoints, areas, buildParts, education, jobs, LINKEDIN, profile, REPO, skills, timeline, type Job } from '../data/profile';
 import { Chips, Icon, useElementSize } from './ui';
 
 export function Nav() {
@@ -181,6 +181,27 @@ export function BuildInfo() {
               <Chips items={b.stack} />
             </div>
           ))}
+        </div>
+        <div className="contract">
+          <div className="contract-head">
+            <h3>Contrato da API</h3>
+            <p>Documentado em OpenAPI. No Swagger UI, o botão Authorize gera o token pelo fluxo client credentials, e cada rota exige só o escopo de que precisa. Sem token a API responde 401; com o escopo errado, 403.</p>
+          </div>
+          <div className="scroll">
+            <table className="endpoints">
+              <thead><tr><th>Método</th><th>Rota</th><th>Acesso</th><th>O que faz</th></tr></thead>
+              <tbody>
+                {apiEndpoints.map((e) => (
+                  <tr key={e.path}>
+                    <td><span className={`verb v-${e.method.toLowerCase()}`}>{e.method}</span></td>
+                    <td><code>{e.path}</code></td>
+                    <td><span className={`access a-${e.access}`}>{e.rule}</span></td>
+                    <td>{e.what}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
         <div className="btns" style={{ marginTop: 24 }}>
           <a className="btn p" href={REPO} target="_blank" rel="noopener">Ver o código no GitHub</a>

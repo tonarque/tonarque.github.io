@@ -11,3 +11,4 @@ TestResults/
 *.user
 .DS_Store
 rendered.yaml
+k8s/secret.yaml

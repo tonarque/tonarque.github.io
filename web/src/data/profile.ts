@@ -167,7 +167,7 @@ export const jobs: Job[] = [
 export const coreSkills = new Set(['C#', '.NET', 'React', 'TypeScript', 'Azure', 'Oracle', 'Kubernetes', 'ISO 8583']);
 
 export const skills: { title: string; items: string[] }[] = [
-  { title: 'Back-end', items: ['C#', '.NET', 'ASP.NET Core', 'Web API', 'MVC', 'ISO 8583', 'REST / SOAP', 'Dapper', 'Entity Framework', 'Code Effects'] },
+  { title: 'Back-end', items: ['C#', '.NET', 'ASP.NET Core', 'Web API', 'MVC', 'ISO 8583', 'REST / SOAP', 'OAuth2 / JWT', 'OpenAPI / Swagger', 'Dapper', 'Entity Framework', 'Code Effects'] },
   { title: 'Cloud e DevOps', items: ['Azure', 'Entra ID', 'Key Vault', 'API Management', 'Kubernetes', 'Docker', 'Azure DevOps', 'CI/CD', 'Trivy', 'Git'] },
   { title: 'Dados e operação', items: ['Oracle', 'PL/SQL', 'SQL Server', 'MySQL', 'Firebird', 'Datadog', 'Grafana', 'Performance tuning', 'Troubleshooting'] },
   { title: 'Front-end e legado', items: ['React', 'TypeScript', 'React Query', 'Material UI', 'JavaScript', 'HTML5', 'CSS3', 'Delphi', 'VB6'] },
@@ -191,11 +191,12 @@ export const buildParts: { title: string; path: string; stack: string[]; items: 
   },
   {
     title: 'API do autorizador', path: 'api/',
-    stack: ['.NET 10', 'C#', 'Minimal API', 'xUnit'],
+    stack: ['.NET 10', 'C#', 'Minimal API', 'OpenAPI', 'JWT', 'xUnit'],
     items: [
       'Listener TCP assíncrono que recebe mensagens ISO 8583 com cabeçalho de tamanho.',
       'Motor de regras plugável via injeção de dependência e consultas em paralelo.',
-      'Endpoints HTTP, health checks e métricas com System.Diagnostics.Metrics.',
+      'OAuth2 client credentials com JWT de 15 minutos, escopo por endpoint e rate limiting na emissão de tokens.',
+      'Documentação OpenAPI com Swagger UI, health checks e métricas nativas do .NET.',
     ],
   },
   {
@@ -207,4 +208,17 @@ export const buildParts: { title: string; path: string; stack: string[]; items: 
       'Pipeline com build, testes, varredura de CVEs e publicação no GHCR.',
     ],
   },
+];
+
+export type Access = 'public' | 'scope' | 'dev' | 'network';
+
+/** Contrato da API do autorizador, como documentado no OpenAPI. */
+export const apiEndpoints: { method: string; path: string; access: Access; rule: string; what: string }[] = [
+  { method: 'POST', path: '/api/auth/token', access: 'public', rule: 'Público, com rate limit', what: 'Troca client_id e client_secret por um JWT (OAuth2 client credentials)' },
+  { method: 'POST', path: '/api/authorizations', access: 'scope', rule: 'authorizations:write', what: 'Autoriza a compra e devolve as mensagens 0100 e 0110' },
+  { method: 'POST', path: '/api/iso8583/decode', access: 'scope', rule: 'iso8583:decode', what: 'Decodifica uma mensagem ISO 8583 crua em campos' },
+  { method: 'GET', path: '/api/catalog', access: 'scope', rule: 'catalog:read', what: 'Lista programas e produtos fictícios' },
+  { method: 'GET', path: '/health/live · /health/ready', access: 'public', rule: 'Público', what: 'Probes de liveness e readiness do Kubernetes' },
+  { method: 'GET', path: '/swagger', access: 'dev', rule: 'Só em desenvolvimento', what: 'Swagger UI com o botão Authorize já configurado' },
+  { method: 'TCP', path: ':8583', access: 'network', rule: 'Rede privada', what: 'Mensagens ISO 8583 dos PDVs, protegidas por NetworkPolicy' },
 ];

@@ -1,33 +1,59 @@
 @api = http://localhost:8080
 
-### Autorização aprovada (Programa Viva+, 60% de subsídio)
+# Credenciais de DESENVOLVIMENTO (appsettings.Development.json). Em produção os clientes vêm de um Secret.
+@clientId = pdv-demo
+@clientSecret = pdv-demo-secret
+
+### 1. Obter access token (OAuth2 client credentials)
+# @name token
+POST {{api}}/api/auth/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id={{clientId}}&client_secret={{clientSecret}}
+
+### 2. Autorização aprovada (Programa Viva+, 60% de subsídio)
 POST {{api}}/api/authorizations
+Authorization: Bearer {{token.response.body.$.access_token}}
 Content-Type: application/json
 
 { "pan": "9990001234567890", "ean": "7890000000017", "quantity": 2, "amountCents": 5780 }
 
-### Recusa 57: produto fora do programa
+### 3. Recusa 57: produto fora do programa
 POST {{api}}/api/authorizations
+Authorization: Bearer {{token.response.body.$.access_token}}
 Content-Type: application/json
 
 { "pan": "9990001234567890", "ean": "7890000000048", "quantity": 1, "amountCents": 1290 }
 
-### Recusa 62: cartão bloqueado
+### 4. Recusa 62: cartão bloqueado
 POST {{api}}/api/authorizations
+Authorization: Bearer {{token.response.body.$.access_token}}
 Content-Type: application/json
 
 { "pan": "9990000000001111", "ean": "7890000000017", "quantity": 1, "amountCents": 2890 }
 
-### Decodificar uma mensagem ISO 8583 crua
+### 5. Decodificar uma mensagem ISO 8583 crua
 POST {{api}}/api/iso8583/decode
+Authorization: Bearer {{token.response.body.$.access_token}}
 Content-Type: application/json
 
 { "raw": "01007238000000C1800016999000123456789000000000000000578011291504050001231504051129PDV00042FARMACIA0000123023EAN=7890000000017;QTD=2986" }
 
-### Catálogo fictício
+### 6. Catálogo fictício
+GET {{api}}/api/catalog
+Authorization: Bearer {{token.response.body.$.access_token}}
+
+### 7. Token só com leitura de catálogo: a autorização (item 2) passa a responder 403
+# @name readOnly
+POST {{api}}/api/auth/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id=catalog-reader&client_secret=catalog-reader-secret
+
+### 8. Sem token: 401
 GET {{api}}/api/catalog
 
-### Health checks usados pelo Kubernetes
+### Health checks usados pelo Kubernetes (públicos)
 GET {{api}}/health/live
 ###
 GET {{api}}/health/ready

@@ -49,6 +49,9 @@ spec:
           envFrom:
             - configMapRef:
                 name: authorizer-config
+            # Chave de assinatura e clientes OAuth2 (veja secret.example.yaml). Sem ele o pod não sobe: fail fast.
+            - secretRef:
+                name: authorizer-auth
           resources:
             requests:
               cpu: 100m

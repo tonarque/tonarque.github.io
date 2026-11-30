@@ -9,7 +9,7 @@ Este repositório é o meu portfólio e também um exemplo da stack com que trab
 | Pasta | O que é | Stack |
 |---|---|---|
 | [`web/`](web) | O site publicado no GitHub Pages, com um simulador de autorização ISO 8583 que roda no navegador | React, TypeScript, Vite, Vitest |
-| [`api/`](api) | API do autorizador: listener TCP ISO 8583, motor de regras e endpoints HTTP | .NET 10, C#, Minimal API, xUnit |
+| [`api/`](api) | API do autorizador: listener TCP ISO 8583, motor de regras, endpoints HTTP com OAuth2/JWT e Swagger | .NET 10, C#, Minimal API, OpenAPI, xUnit |
 | [`k8s/`](k8s) | Manifests para rodar a API em Kubernetes | Kustomize, HPA, PDB, NetworkPolicy |
 | [`.github/workflows/`](.github/workflows) | Deploy do site e pipeline da API | GitHub Actions, Docker, Trivy, GHCR |
 
@@ -72,7 +72,7 @@ npm test         # Vitest
 ```bash
 cd api
 dotnet test
-dotnet run --project src/Authorizer.Api   # HTTP em :8080 (ou a porta exibida), ISO 8583 em :8583
+dotnet run --project src/Authorizer.Api   # HTTP em :8080 (Swagger em /swagger), ISO 8583 em :8583
 ```
 
 Exemplos de chamadas em [`api/requests.http`](api/requests.http).
@@ -90,8 +90,54 @@ docker run --rm -p 8080:8080 -p 8583:8583 authorizer-api
 kind create cluster
 docker build -t ghcr.io/tonarque/authorizer-api:latest api
 kind load docker-image ghcr.io/tonarque/authorizer-api:latest
+kubectl apply -f k8s/namespace.yaml
+kubectl -n authorizer create secret generic authorizer-auth --from-literal=Auth__SigningKey="$(openssl rand -base64 64)"
 kubectl apply -k k8s
 kubectl -n authorizer port-forward svc/authorizer-api 8080:80
+```
+
+## Autenticação e Swagger
+
+A API segue o fluxo **OAuth2 client credentials** (RFC 6749 §4.4), pensado para integração entre sistemas, como um PDV chamando o autorizador:
+
+1. O cliente envia `grant_type=client_credentials` com `client_id` e `client_secret` (no corpo ou em `Authorization: Basic`) para `POST /api/auth/token`.
+2. Recebe um **JWT de 15 minutos** (`typ: at+jwt`, RFC 9068) com os escopos permitidos a ele.
+3. Chama os endpoints com `Authorization: Bearer <token>`. Cada rota exige só o escopo de que precisa:
+
+| Rota | Escopo |
+|---|---|
+| `POST /api/authorizations` | `authorizations:write` |
+| `POST /api/iso8583/decode` | `iso8583:decode` |
+| `GET /api/catalog` | `catalog:read` |
+| `POST /api/auth/token`, `/health/*` | público |
+
+Boas práticas aplicadas:
+
+- **Seguro por padrão:** política de fallback exige autenticação em qualquer rota nova; o que é público é marcado explicitamente.
+- **Validação estrita do token:** emissor, audiência, expiração, assinatura, algoritmo (`HS256`) e tipo fixos, com tolerância de relógio de 30 s.
+- **Segredos fora do código:** a chave de assinatura e os clientes vêm de configuração (Secret no Kubernetes). Os client secrets são guardados só como hash SHA-256 e comparados em tempo constante, sem revelar se o cliente existe.
+- **Fail fast:** a configuração é validada na subida; fora de desenvolvimento, a API não sobe sem chave de assinatura.
+- **Rate limiting** no endpoint de token e respostas com `Cache-Control: no-store`.
+- **Swagger UI só em desenvolvimento** (ou com `OpenApi__Enabled=true`), com o botão **Authorize** já configurado para o fluxo client credentials.
+
+**Em desenvolvimento**, rode a API e abra http://localhost:8080/swagger. Clientes de teste (definidos em `appsettings.Development.json`):
+
+| client_id | client_secret | Escopos |
+|---|---|---|
+| `pdv-demo` | `pdv-demo-secret` | todos |
+| `catalog-reader` | `catalog-reader-secret` | `catalog:read` |
+
+Sem `Auth:SigningKey` configurada, o ambiente de desenvolvimento gera uma chave temporária a cada execução.
+
+**Em produção**, gere a chave e o hash do secret de cada cliente e guarde no Secret `authorizer-auth` (modelo em [`k8s/secret.example.yaml`](k8s/secret.example.yaml)):
+
+```powershell
+# Chave de assinatura (64 bytes em Base64)
+[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(64))
+
+# Secret de um cliente e o hash SHA-256 que vai para a configuração
+$secret = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($secret)))
 ```
 
 ## Pipelines
