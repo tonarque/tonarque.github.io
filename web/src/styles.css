@@ -68,7 +68,12 @@ h2{font-size:clamp(32px,4.2vw,50px);text-wrap:balance}
 .head2 p{color:var(--mute);font-size:17px;max-width:58ch}
 .k{font-size:13.5px;font-weight:600;color:var(--or-t);margin-bottom:6px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font-size:13.5px;padding:4px 11px;border-radius:999px;background:var(--surf);border:1px solid var(--line);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;padding:4px 11px;border-radius:999px;background:var(--surf);border:1px solid var(--line);white-space:nowrap;transition:border-color .2s ease,transform .2s ease}
+.chip-ic{flex:none;color:var(--or-t);transition:transform .3s cubic-bezier(.5,1.6,.4,1)}
+.chip.hot .chip-ic{color:#0e0f11}
+.deep .chip-ic{color:#ff7a3d}
+.chip:hover{border-color:var(--or)}
+.chip:hover .chip-ic{transform:scale(1.2) rotate(-8deg)}
 .chip.hot{background:var(--or);border-color:var(--or);color:#0e0f11;font-weight:500}
 
 /* Case antes/depois */
@@ -84,7 +89,7 @@ h2{font-size:clamp(32px,4.2vw,50px);text-wrap:balance}
 .node.old{border-style:dashed;border-color:var(--mute)}
 .node.hot{background:var(--or);border-color:var(--or);color:#0e0f11}
 .node.hot small{color:#0e0f11;opacity:.75}
-.link{display:block;width:2px;height:22px;background:var(--mute);opacity:.5;margin:0 auto}
+.link{display:block;width:2px;height:22px;background:color-mix(in srgb,var(--mute) 50%,transparent);margin:0 auto}
 .vm,.cluster{position:relative;border:1.5px dashed var(--mute);border-radius:16px;padding:24px 12px 12px}
 .cluster{border:2px solid var(--or)}
 .vm-tag{position:absolute;top:-11px;left:14px;background:var(--bg);padding:0 8px;font-size:13.5px;font-weight:600;color:var(--mute)}
@@ -101,6 +106,69 @@ h2{font-size:clamp(32px,4.2vw,50px);text-wrap:balance}
 .arrow span{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--or);color:#0e0f11;font-size:0}
 .arrow span::before{content:"→";font-size:26px;font-weight:600}
 .case-note{margin-top:14px}
+
+/* Case animado: antes sequencial, depois em paralelo */
+.side-tag{font-size:14px;color:var(--mute);margin:-14px 0 18px}
+.new-side .side-tag{color:var(--or-t)}
+.link{position:relative;height:34px;overflow:visible}
+.link i{position:absolute;left:50%;top:-4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--or);box-shadow:0 0 0 4px color-mix(in srgb,var(--or) 22%,transparent);opacity:0}
+.old-side .link i{background:var(--mute);box-shadow:0 0 0 4px color-mix(in srgb,var(--mute) 20%,transparent)}
+.ba .link.hop1 i{animation:oldHop1 3.6s linear infinite}
+.ba .link.hop2 i{animation:oldHop2 3.6s linear infinite}
+@keyframes oldHop1{0%{top:-4px;opacity:0}3%{opacity:1}22%{top:calc(100% - 6px);opacity:1}25%,100%{top:calc(100% - 6px);opacity:0}}
+@keyframes oldHop2{0%,24%{top:-4px;opacity:0}27%{opacity:1}46%{top:calc(100% - 6px);opacity:1}49%,100%{top:calc(100% - 6px);opacity:0}}
+.ba .old-side .lb{animation:oldFlash 3.6s ease infinite}
+@keyframes oldFlash{0%,18%,34%,100%{border-color:var(--mute);box-shadow:none}24%{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--mute) 25%,transparent)}}
+.ba .vm{animation:vmBusy 3.6s ease infinite}
+@keyframes vmBusy{0%,44%,92%,100%{border-color:var(--mute)}50%,86%{border-color:var(--ink)}}
+.dual{position:relative;display:grid;place-items:center;min-width:26px}
+.shuttle{position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--mute);opacity:0}
+.ba .shuttle{animation:shuttle 3.6s ease-in-out infinite}
+@keyframes shuttle{0%,48%{left:-18px;opacity:0}52%{opacity:1}62%{left:calc(100% + 9px)}72%{left:-18px}82%{left:calc(100% + 9px);opacity:1}86%,100%{left:calc(100% + 9px);opacity:0}}
+.ba .link.new i{animation:newHop 1.2s linear infinite}
+.ba .link.new i:nth-child(2){animation-delay:.4s}
+.ba .link.new i:nth-child(3){animation-delay:.8s}
+.link.new i:nth-child(1){margin-left:-17px}
+.link.new i:nth-child(3){margin-left:7px}
+@keyframes newHop{0%{top:-4px;opacity:0}10%{opacity:1}85%{opacity:1}100%{top:calc(100% - 6px);opacity:0}}
+.pods .node{position:relative;transition:box-shadow .3s ease}
+.pods .node::before{content:"";position:absolute;left:50%;top:-14px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--or);opacity:0}
+.ba .pods .node{animation:podGlow 1.2s ease-out infinite}
+.ba .pods .node::before{animation:podDrop 1.2s ease-in infinite}
+.ba .pods .node:nth-child(2),.ba .pods .node:nth-child(2)::before{animation-delay:.4s}
+.ba .pods .node:nth-child(3),.ba .pods .node:nth-child(3)::before{animation-delay:.8s}
+@keyframes podDrop{0%{top:-22px;opacity:0}30%{opacity:1}55%{top:2px;opacity:0}100%{top:2px;opacity:0}}
+@keyframes podGlow{0%,45%{box-shadow:0 0 0 0 color-mix(in srgb,var(--or) 0%,transparent)}60%{box-shadow:0 0 0 6px color-mix(in srgb,var(--or) 35%,transparent)}100%{box-shadow:0 0 0 12px color-mix(in srgb,var(--or) 0%,transparent)}}
+.ba .rules-engine{animation:rulesPulse 1.2s ease-in-out infinite}
+@keyframes rulesPulse{0%,100%{border-color:var(--line)}50%{border-color:var(--or)}}
+.rail span{position:relative;overflow:hidden}
+.rail .ci::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--or)}
+.ba .rail .ci::after{animation:deploy 3s ease-in-out infinite}
+@keyframes deploy{0%{width:0;opacity:1}70%{width:100%;opacity:1}100%{width:100%;opacity:0}}
+.rail .obs::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
+.ba .rail .obs::before{animation:heartbeat 1.2s ease-in-out infinite}
+.ba .rail .obs:nth-child(3)::before{animation-delay:.6s}
+@keyframes heartbeat{0%,100%{box-shadow:0 0 0 0 #14a35a80}50%{box-shadow:0 0 0 5px #14a35a00}}
+.ba .arrow span{animation:arrowPulse 2s ease-in-out infinite}
+@keyframes arrowPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--or) 45%,transparent)}50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--or) 0%,transparent)}}
+.ba .arrow span::before{display:inline-block;animation:nudge 2s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateX(4px)}}
+.ba:not(.playing) *,.ba:not(.playing) *::before,.ba:not(.playing) *::after{animation-play-state:paused!important}
+@media(max-width:860px){.ba .arrow span::before{animation-name:nudgeDown}@keyframes nudgeDown{0%,100%{transform:none}50%{transform:translateY(4px)}}}
+@media(prefers-reduced-motion:reduce){.link i,.shuttle,.pods .node::before{display:none}}
+
+/* Pipeline do assistente de voz: cada etapa acende em sequência */
+.pipe span.n8n{background:transparent;box-shadow:inset 0 0 0 1.5px var(--or);color:#ff7a3d;font-weight:600}
+.pipe span{transition:background-color .2s ease}
+.pipe span:not(.o){animation:stage 4.2s ease-in-out infinite}
+.pipe span:nth-of-type(2){animation-delay:.7s}
+.pipe span:nth-of-type(3){animation-delay:1.4s}
+.pipe span:nth-of-type(5){animation-delay:2.8s}
+.pipe span:nth-of-type(6){animation-delay:3.5s}
+.pipe span.o{animation:stageHot 4.2s ease-in-out 2.1s infinite}
+@keyframes stage{0%,20%,100%{transform:none;filter:none}8%{transform:translateY(-3px);filter:brightness(1.6)}}
+@keyframes stageHot{0%,20%,100%{transform:none;box-shadow:none}8%{transform:translateY(-3px);box-shadow:0 0 0 5px #ff4f0040}}
+.pipe-note{font-size:14px!important;color:#9a9ea6!important;margin-top:12px!important}
 
 /* Rota do autorizador */
 .zones,.stations{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}

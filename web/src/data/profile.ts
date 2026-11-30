@@ -168,7 +168,7 @@ export const coreSkills = new Set(['C#', '.NET', 'React', 'TypeScript', 'Azure',
 
 export const skills: { title: string; items: string[] }[] = [
   { title: 'Back-end', items: ['C#', '.NET', 'ASP.NET Core', 'Web API', 'MVC', 'ISO 8583', 'REST / SOAP', 'OAuth2 / JWT', 'OpenAPI / Swagger', 'Versionamento de APIs', 'Dapper', 'Entity Framework', 'Code Effects'] },
-  { title: 'Cloud e DevOps', items: ['Azure', 'Entra ID', 'Key Vault', 'API Management', 'Kubernetes', 'Docker', 'Azure DevOps', 'CI/CD', 'Trivy', 'Git'] },
+  { title: 'Cloud e DevOps', items: ['Azure', 'Entra ID', 'Key Vault', 'API Management', 'Kubernetes', 'Docker', 'Azure DevOps', 'CI/CD', 'Trivy', 'n8n', 'Git'] },
   { title: 'Dados e operação', items: ['Oracle', 'PL/SQL', 'SQL Server', 'MySQL', 'Firebird', 'Datadog', 'Grafana', 'Performance tuning', 'Troubleshooting'] },
   { title: 'Front-end e legado', items: ['React', 'TypeScript', 'React Query', 'Material UI', 'JavaScript', 'HTML5', 'CSS3', 'Delphi', 'VB6'] },
 ];

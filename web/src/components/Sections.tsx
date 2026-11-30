@@ -128,12 +128,15 @@ export function VoiceProject() {
       <div className="wrap feature">
         <div>
           <h2>Projeto em destaque: assistente de voz com IA</h2>
-          <p>Em parceria com a FIAP, construímos na ePharma um produto integrado ao ChatGPT, com Speech to Text e Text to Speech do IBM Watson: a pessoa fala, a IA entende e responde em voz.</p>
-          <div style={{ marginTop: 20 }}><Chips items={['ChatGPT API', 'IBM Watson', '.NET', 'Parceria FIAP']} /></div>
+          <p>Em parceria com a FIAP, construímos na ePharma um produto integrado ao ChatGPT, com Speech to Text e Text to Speech do IBM Watson e o fluxo orquestrado no n8n: a pessoa fala, a IA entende e responde em voz.</p>
+          <div style={{ marginTop: 20 }}><Chips items={['ChatGPT API', 'IBM Watson', 'n8n', '.NET', 'Parceria FIAP']} /></div>
         </div>
         <div className="voice" aria-hidden="true">
           <Wave />
-          <div className="pipe"><span>Voz</span><em>→</em><span>Watson STT</span><em>→</em><span className="o">ChatGPT</span><em>→</em><span>Watson TTS</span><em>→</em><span>Voz</span></div>
+          <div className="pipe">
+            <span>Voz</span><em>→</em><span>Watson STT</span><em>→</em><span className="n8n">n8n</span><em>→</em><span className="o">ChatGPT</span><em>→</em><span>Watson TTS</span><em>→</em><span>Voz</span>
+          </div>
+          <p className="pipe-note">O n8n coordena as etapas: recebe o texto transcrito, chama o ChatGPT e devolve a resposta para virar voz.</p>
         </div>
       </div>
     </section>

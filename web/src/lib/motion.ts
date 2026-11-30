@@ -87,3 +87,16 @@ export function useScrolled(offset = 8) {
   }, [offset]);
   return scrolled;
 }
+
+/** True enquanto o elemento está visível (não se desliga depois da primeira vez, ao contrário do reveal). */
+export function useInView(ref: { current: Element | null }, threshold = 0.2) {
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion() || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(Boolean(entry?.isIntersecting)), { threshold });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref, threshold]);
+  return inView;
+}
