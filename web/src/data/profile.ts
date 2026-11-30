@@ -25,14 +25,14 @@ export const profile = {
 
 export const modernization = {
   summary:
-    'Fiz parte do time que levou os sistemas de autorização de aplicações legadas em VMs para aplicações .NET 8 em Kubernetes, com motor de regras, pipelines de entrega e observabilidade de ponta a ponta.',
+    'Fiz parte do time que levou os sistemas de autorização de aplicações legadas em VMs para aplicações .NET em Kubernetes, com motor de regras, pipelines de entrega e observabilidade de ponta a ponta.',
   before: [
-    'VMs atrás de um load balancer, com NetPlug fazendo o apontamento de portas para a aplicação servidor.',
+    'VMs atrás de um load balancer, com redirecionamento de portas para a aplicação servidor.',
     'Uma aplicação servidor recebendo as conexões e repassando para uma aplicação client responsável pela autorização.',
     'Gestor de terminais separado para validar e parametrizar as lojas de farmácia.',
   ],
   after: [
-    'Autorizadores reescritos como aplicações .NET 8 (.NET Core), com processamento assíncrono e paralelo.',
+    'Autorizadores reescritos em .NET moderno, com processamento assíncrono e paralelo.',
     'Regras de negócio no motor Code Effects, fora do código compilado.',
     'Infraestrutura em Kubernetes, com deploy por pipelines de CI/CD.',
     'Observabilidade com Datadog e Grafana para enxergar gargalos e incidentes em produção.',
@@ -63,7 +63,7 @@ export const stations: Station[] = [
   {
     name: 'Autorizador', short: 'Orquestração',
     what: 'Valida portador e programa e orquestra as consultas necessárias para decidir a transação dentro do tempo de resposta.',
-    mine: 'Fiz parte da migração dos executáveis em VMs para .NET 8 em Kubernetes, com paralelismo, concorrência e async/await nos fluxos críticos.',
+    mine: 'Fiz parte da migração dos executáveis em VMs para .NET em Kubernetes, com paralelismo, concorrência e async/await nos fluxos críticos.',
     tech: ['C#', '.NET', 'Async/Await', 'Kubernetes', 'Docker'],
   },
   {
@@ -103,7 +103,7 @@ export const timeline: { title: string; when: string; from: number; to: number; 
   { title: 'Formação · UNIMEP', when: 'Bacharelado · 2017 – 2021', from: 2017, to: 2021.9, track: 'edu' },
   { title: 'Suporte Técnico · Wisetec', when: 'fev – out 2018', from: 2018.08, to: 2018.8, track: 'wis' },
   { title: 'Full Stack · Wisetec', when: 'jun 2019 – nov 2022', from: 2019.42, to: 2022.88, track: 'wis' },
-  { title: 'Full Stack · Tech Lead · ePharma', when: 'nov 2022 – nov 2026', from: 2022.88, to: 2026.9, track: 'eph' },
+  { title: 'Full Stack · ePharma', when: 'nov 2022 – nov 2026 · atuação como Tech Lead', from: 2022.88, to: 2026.9, track: 'eph' },
 ];
 
 export interface Job {
@@ -116,12 +116,12 @@ export interface Job {
 
 export const jobs: Job[] = [
   {
-    title: 'Desenvolvedor Full Stack · Tech Lead', company: 'ePharma — PBM phygital · São Paulo', when: 'nov 2022 – nov 2026',
+    title: 'Desenvolvedor Full Stack, com atuação como Tech Lead dos autorizadores', company: 'ePharma — PBM phygital · São Paulo', when: 'nov 2022 – nov 2026',
     groups: [
       {
         title: 'Arquitetura e performance',
         items: [
-          'Parte do time que modernizou os autorizadores: de VMs com load balancer, NetPlug e aplicações cliente-servidor legadas para .NET 8 em Kubernetes.',
+          'Parte do time que modernizou os autorizadores: de VMs com load balancer e aplicações cliente-servidor legadas para .NET em Kubernetes.',
           'Iniciativas de evolução da arquitetura com foco em tempo de resposta, escalabilidade e resiliência.',
           'Integrações ISO 8583 via sockets e processamento transacional de alta performance.',
           'Paralelismo, concorrência e chamadas assíncronas em fluxos críticos, reduzindo tempo de processamento e uso de recursos.',

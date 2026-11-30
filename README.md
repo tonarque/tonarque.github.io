@@ -20,13 +20,13 @@ Na ePharma, fiz parte do time que modernizou os sistemas de autorização de PBM
 ```mermaid
 flowchart LR
   subgraph Antes
-    PDV1[PDVs] --> LB[Load balancer + NetPlug<br/>apontamento de portas]
+    PDV1[PDVs] --> LB[Load balancer +<br/>redirecionamento de portas]
     LB --> SRV[Aplicação servidor]
     SRV <--> CLI[Aplicação client<br/>de autorização]
     GT[Gestor de terminais]
   end
   subgraph Depois
-    PDV2[PDVs] --> K8S[Autorizadores .NET 8<br/>em Kubernetes]
+    PDV2[PDVs] --> K8S[Autorizadores .NET<br/>em Kubernetes]
     K8S --> CE[Motor de regras<br/>Code Effects]
     K8S -.-> OBS[Datadog + Grafana]
     CI[Pipelines CI/CD] -.-> K8S

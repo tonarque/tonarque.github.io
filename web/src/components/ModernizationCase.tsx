@@ -49,7 +49,7 @@ export function ModernizationCase() {
             <div className="flow">
               <Node title="PDVs das farmácias" sub="Pedidos de autorização" />
               <Link flow="old" hop={1} />
-              <Node title="Load balancer + NetPlug" sub="Apontamento de portas para o servidor" tone="old" className="lb" />
+              <Node title="Load balancer" sub="Redirecionamento de portas para o servidor" tone="old" className="lb" />
               <Link flow="old" hop={2} />
               <div className="vm">
                 <span className="vm-tag">VMs</span>
@@ -75,7 +75,7 @@ export function ModernizationCase() {
               <div className="cluster">
                 <span className="vm-tag">Kubernetes</span>
                 <div className="pods">
-                  {[1, 2, 3].map((n) => <Node key={n} title=".NET 8" sub="Autorizador" tone="hot" />)}
+                  {[1, 2, 3].map((n) => <Node key={n} title=".NET" sub="Autorizador" tone="hot" />)}
                 </div>
                 <Node title="Motor de regras Code Effects" sub="Regras de negócio configuráveis" className="rules-engine" />
               </div>
