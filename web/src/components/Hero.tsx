@@ -1,4 +1,5 @@
 import { LINKEDIN, profile } from '../data/profile';
+import { useCountUp } from '../lib/motion';
 
 const KEYS = [['1', '2', '3'], ['4', '5', '6'], ['CANC', 'CORR', 'ENTRA']] as const;
 
@@ -16,10 +17,21 @@ function PosTerminal() {
       <rect x="72" y="16" width="246" height="14" rx="7" fill="#0b0c0d" />
       <rect x="44" y="46" width="302" height="108" rx="16" fill="#0b0c0d" />
       <rect x="54" y="56" width="282" height="88" rx="9" fill="#17191c" />
-      <text x="72" y="86" fill="#9a9ea6" fontFamily="'Geist Mono',monospace" fontSize="15">TRANSAÇÃO 0110 · RESP 00</text>
-      <text x="72" y="126" fill="#ff4f00" fontFamily="Geist,sans-serif" fontWeight="700" fontSize="32">APROVADO</text>
-      <circle cx="300" cy="113" r="16" fill="none" stroke="#ff4f00" strokeWidth="3" />
-      <path d="M292 113l6 6 10-11" fill="none" stroke="#ff4f00" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <g className="scr-wait">
+        <text x="72" y="86" fill="#9a9ea6" fontFamily="'Geist Mono',monospace" fontSize="15">TRANSAÇÃO 0100 · ENVIANDO</text>
+        <text x="72" y="126" fill="#eceae6" fontFamily="Geist,sans-serif" fontWeight="700" fontSize="32">PROCESSANDO</text>
+        <g fill="#ff4f00">
+          <circle className="dot1" cx="284" cy="116" r="4" />
+          <circle className="dot2" cx="298" cy="116" r="4" />
+          <circle className="dot3" cx="312" cy="116" r="4" />
+        </g>
+      </g>
+      <g className="scr-ok">
+        <text x="72" y="86" fill="#9a9ea6" fontFamily="'Geist Mono',monospace" fontSize="15">TRANSAÇÃO 0110 · RESP 00</text>
+        <text x="72" y="126" fill="#ff4f00" fontFamily="Geist,sans-serif" fontWeight="700" fontSize="32">APROVADO</text>
+        <circle cx="300" cy="113" r="16" fill="none" stroke="#ff4f00" strokeWidth="3" />
+        <path className="check" d="M292 113l6 6 10-11" fill="none" stroke="#ff4f00" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
       <g fontFamily="Geist,sans-serif" fontWeight="600" textAnchor="middle">
         {KEYS.flatMap((row, j) =>
           row.map((k, i) => {
@@ -52,6 +64,16 @@ function Receipt() {
   );
 }
 
+function Fact({ value, label }: { value: string; label: string }) {
+  const { ref, display } = useCountUp(value);
+  return (
+    <div>
+      <strong ref={ref} aria-label={value}>{display}</strong>
+      <span>{label}</span>
+    </div>
+  );
+}
+
 export function Hero() {
   return (
     <header className="band hero">
@@ -72,9 +94,7 @@ export function Hero() {
             <a className="btn" href="#simulador">Testar o simulador</a>
           </div>
           <div className="facts">
-            {profile.facts.map((f) => (
-              <div key={f.value}><strong>{f.value}</strong><span>{f.label}</span></div>
-            ))}
+            {profile.facts.map((f) => <Fact key={f.value} value={f.value} label={f.label} />)}
           </div>
         </div>
       </div>

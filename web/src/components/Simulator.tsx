@@ -105,21 +105,21 @@ export function Simulator() {
           </form>
 
           <div className="sim-out" aria-live="polite">
-            <div className={`verdict ${result.approved ? 'ok' : 'no'}`}>
+            <div key={stanText} className={`verdict ${result.approved ? 'ok' : 'no'}`}>
               <span className="code">{result.responseCode}</span>
               <div>
                 <b>{result.approved ? 'Transação aprovada' : `Recusada: ${result.responseText.toLowerCase()}`}</b>
                 <small>DE39 · STAN {stanText}{result.authCode ? ` · autorização ${result.authCode}` : ''}</small>
               </div>
             </div>
-            <div className="money">
+            <div key={`m${stanText}`} className="money">
               <div><span>Total</span><strong>{formatCents(result.totalCents)}</strong></div>
               <div><span>Subsídio{program && result.approved ? ` (${program.discountPct}%)` : ''}</span><strong>{formatCents(result.subsidyCents)}</strong></div>
               <div className="pay"><span>Cliente paga</span><strong>{result.approved ? formatCents(result.customerPaysCents) : '—'}</strong></div>
             </div>
             <ol className="rules">
-              {result.rules.map((r) => (
-                <li key={r.rule} className={r.status}>
+              {result.rules.map((r, i) => (
+                <li key={`${stanText}-${r.rule}`} className={r.status} style={{ animationDelay: `${i * 70}ms` }}>
                   <span className="mark" aria-hidden="true">{r.status === 'ok' ? '✓' : r.status === 'fail' ? '✕' : '·'}</span>
                   <span>{r.rule}</span>
                   <small>{r.detail}</small>

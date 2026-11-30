@@ -4,6 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Giovani Tonarque</title>
+    <script>
+      // Aplica o tema salvo antes da primeira pintura, evitando o "piscar" do tema errado.
+      try {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch (e) {}
+    </script>
     <meta name="description" content="Senior Software Engineer e Tech Lead .NET. Sistemas transacionais de missão crítica, autorizadores ISO 8583 e APIs de alta escala em Azure, Oracle e Kubernetes." />
     <meta name="author" content="Giovani Tonarque" />
     <meta name="theme-color" content="#ff4f00" />

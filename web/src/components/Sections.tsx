@@ -1,15 +1,19 @@
 import { useMemo } from 'react';
-import { apiEndpoints, areas, buildParts, education, jobs, LINKEDIN, profile, REPO, skills, timeline, type Job } from '../data/profile';
+import { apiEndpoints, apiVersions, areas, buildParts, education, jobs, LINKEDIN, profile, REPO, skills, timeline, versioningPractices, type Job } from '../data/profile';
 import { Chips, Icon, useElementSize } from './ui';
+import { ThemeToggle } from './ThemeToggle';
+import { useScrolled } from '../lib/motion';
 
 export function Nav() {
   const links = [['#case', 'Case'], ['#simulador', 'Simulador'], ['#trajetoria', 'Trajetória'], ['#competencias', 'Competências'], ['#codigo', 'Código'], ['#contato', 'Contato']];
+  const scrolled = useScrolled();
   return (
-    <nav aria-label="Seções">
+    <nav aria-label="Seções" className={scrolled ? 'scrolled' : undefined}>
       <div className="wrap">
         <a className="me" href="#top">{profile.name}</a>
         <div className="links">{links.map(([h, t]) => <a key={h} href={h}>{t}</a>)}</div>
         <a className="btn p sm" href={LINKEDIN} target="_blank" rel="noopener">LinkedIn</a>
+        <ThemeToggle />
       </div>
     </nav>
   );
@@ -106,12 +110,14 @@ function Wave() {
       const env = Math.sin(Math.PI * t) ** 0.6 * (0.55 + 0.45 * Math.sin(t * 18) ** 2);
       const h = Math.max(6, (0.35 + (0.65 * seed) / 2147483647) * env * (H - 10));
       const mid = Math.abs(t - 0.5) < 0.12;
-      return { x: i * bw + bw * 0.22, y: (H - h) / 2, w: bw * 0.56, h, mid, o: mid ? 1 : 0.35 + 0.5 * env };
+      return { x: i * bw + bw * 0.22, y: (H - h) / 2, w: bw * 0.56, h, mid, o: mid ? 1 : 0.35 + 0.5 * env, delay: -((i * 137) % 1600) };
     });
   }, [W, H]);
   return (
     <svg ref={ref} aria-hidden="true">
-      {bars.map((b, i) => <rect key={i} x={b.x} y={b.y} width={b.w} height={b.h} rx={b.w / 2} fill={b.mid ? '#ff4f00' : '#eceae6'} opacity={b.o} />)}
+      {bars.map((b, i) => (
+        <rect key={i} className="eq" x={b.x} y={b.y} width={b.w} height={b.h} rx={b.w / 2} fill={b.mid ? '#ff4f00' : '#eceae6'} opacity={b.o} style={{ animationDelay: `${b.delay}ms` }} />
+      ))}
     </svg>
   );
 }
@@ -185,7 +191,7 @@ export function BuildInfo() {
         <div className="contract">
           <div className="contract-head">
             <h3>Contrato da API</h3>
-            <p>Documentado em OpenAPI. No Swagger UI, o botão Authorize gera o token pelo fluxo client credentials, e cada rota exige só o escopo de que precisa. Sem token a API responde 401; com o escopo errado, 403.</p>
+            <p>Rotas da v2, a versão atual, documentadas em OpenAPI. No Swagger UI, o botão Authorize gera o token pelo fluxo client credentials, e cada rota exige só o escopo de que precisa. Sem token a API responde 401; com o escopo errado, 403.</p>
           </div>
           <div className="scroll">
             <table className="endpoints">
@@ -201,6 +207,29 @@ export function BuildInfo() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </div>
+        <div className="versioning">
+          <div className="contract-head">
+            <h3>Versionamento da API</h3>
+            <p>Mudanças incompatíveis viram uma nova versão, e a anterior segue respondendo com data marcada para sair. Os clientes migram no seu ritmo, avisados em cada resposta.</p>
+          </div>
+          <div className="ver-grid">
+            <div className="ver-track">
+              {apiVersions.map((v, i) => (
+                <div key={v.version} className="ver-step">
+                  {i > 0 && <span className="ver-arrow" aria-hidden="true" />}
+                  <article className={`ver ${v.state}`}>
+                    <header><span className="ver-tag">{v.version}</span><b>{v.status}</b></header>
+                    <p>{v.detail}</p>
+                    <code>{v.example}</code>
+                  </article>
+                </div>
+              ))}
+            </div>
+            <ul className="ver-practices">
+              {versioningPractices.map((p) => <li key={p}>{p}</li>)}
+            </ul>
           </div>
         </div>
         <div className="btns" style={{ marginTop: 24 }}>

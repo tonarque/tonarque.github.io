@@ -11,36 +11,43 @@ Content-Type: application/x-www-form-urlencoded
 
 grant_type=client_credentials&client_id={{clientId}}&client_secret={{clientSecret}}
 
-### 2. Autorização aprovada (Programa Viva+, 60% de subsídio)
-POST {{api}}/api/authorizations
+### 2. Autorização aprovada na v2 (valores em reais; Programa Viva+, 60% de subsídio)
+POST {{api}}/api/v2/authorizations
+Authorization: Bearer {{token.response.body.$.access_token}}
+Content-Type: application/json
+
+{ "pan": "9990001234567890", "ean": "7890000000017", "quantity": 2, "amount": 57.80 }
+
+### 2b. Mesma autorização na v1 (descontinuada, valores em centavos): veja os cabeçalhos Deprecation e Sunset
+POST {{api}}/api/v1/authorizations
 Authorization: Bearer {{token.response.body.$.access_token}}
 Content-Type: application/json
 
 { "pan": "9990001234567890", "ean": "7890000000017", "quantity": 2, "amountCents": 5780 }
 
 ### 3. Recusa 57: produto fora do programa
-POST {{api}}/api/authorizations
+POST {{api}}/api/v2/authorizations
 Authorization: Bearer {{token.response.body.$.access_token}}
 Content-Type: application/json
 
-{ "pan": "9990001234567890", "ean": "7890000000048", "quantity": 1, "amountCents": 1290 }
+{ "pan": "9990001234567890", "ean": "7890000000048", "quantity": 1, "amount": 12.90 }
 
 ### 4. Recusa 62: cartão bloqueado
-POST {{api}}/api/authorizations
+POST {{api}}/api/v2/authorizations
 Authorization: Bearer {{token.response.body.$.access_token}}
 Content-Type: application/json
 
-{ "pan": "9990000000001111", "ean": "7890000000017", "quantity": 1, "amountCents": 2890 }
+{ "pan": "9990000000001111", "ean": "7890000000017", "quantity": 1, "amount": 28.90 }
 
 ### 5. Decodificar uma mensagem ISO 8583 crua
-POST {{api}}/api/iso8583/decode
+POST {{api}}/api/v2/iso8583/decode
 Authorization: Bearer {{token.response.body.$.access_token}}
 Content-Type: application/json
 
 { "raw": "01007238000000C1800016999000123456789000000000000000578011291504050001231504051129PDV00042FARMACIA0000123023EAN=7890000000017;QTD=2986" }
 
 ### 6. Catálogo fictício
-GET {{api}}/api/catalog
+GET {{api}}/api/v2/catalog
 Authorization: Bearer {{token.response.body.$.access_token}}
 
 ### 7. Token só com leitura de catálogo: a autorização (item 2) passa a responder 403
@@ -51,7 +58,7 @@ Content-Type: application/x-www-form-urlencoded
 grant_type=client_credentials&client_id=catalog-reader&client_secret=catalog-reader-secret
 
 ### 8. Sem token: 401
-GET {{api}}/api/catalog
+GET {{api}}/api/v2/catalog
 
 ### Health checks usados pelo Kubernetes (públicos)
 GET {{api}}/health/live

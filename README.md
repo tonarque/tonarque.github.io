@@ -9,7 +9,7 @@ Este repositório é o meu portfólio e também um exemplo da stack com que trab
 | Pasta | O que é | Stack |
 |---|---|---|
 | [`web/`](web) | O site publicado no GitHub Pages, com um simulador de autorização ISO 8583 que roda no navegador | React, TypeScript, Vite, Vitest |
-| [`api/`](api) | API do autorizador: listener TCP ISO 8583, motor de regras, endpoints HTTP com OAuth2/JWT e Swagger | .NET 10, C#, Minimal API, OpenAPI, xUnit |
+| [`api/`](api) | API do autorizador: listener TCP ISO 8583, motor de regras, endpoints HTTP versionados com OAuth2/JWT e Swagger | .NET 10, C#, Minimal API, Asp.Versioning, OpenAPI, xUnit |
 | [`k8s/`](k8s) | Manifests para rodar a API em Kubernetes | Kustomize, HPA, PDB, NetworkPolicy |
 | [`.github/workflows/`](.github/workflows) | Deploy do site e pipeline da API | GitHub Actions, Docker, Trivy, GHCR |
 
@@ -72,7 +72,7 @@ npm test         # Vitest
 ```bash
 cd api
 dotnet test
-dotnet run --project src/Authorizer.Api   # HTTP em :8080 (Swagger em /swagger), ISO 8583 em :8583
+dotnet run --project src/Authorizer.Api   # Swagger na página inicial (http://localhost:8080), ISO 8583 em :8583
 ```
 
 Exemplos de chamadas em [`api/requests.http`](api/requests.http).
@@ -106,9 +106,9 @@ A API segue o fluxo **OAuth2 client credentials** (RFC 6749 §4.4), pensado para
 
 | Rota | Escopo |
 |---|---|
-| `POST /api/authorizations` | `authorizations:write` |
-| `POST /api/iso8583/decode` | `iso8583:decode` |
-| `GET /api/catalog` | `catalog:read` |
+| `POST /api/v{n}/authorizations` | `authorizations:write` |
+| `POST /api/v{n}/iso8583/decode` | `iso8583:decode` |
+| `GET /api/v{n}/catalog` | `catalog:read` |
 | `POST /api/auth/token`, `/health/*` | público |
 
 Boas práticas aplicadas:
@@ -120,7 +120,7 @@ Boas práticas aplicadas:
 - **Rate limiting** no endpoint de token e respostas com `Cache-Control: no-store`.
 - **Swagger UI só em desenvolvimento** (ou com `OpenApi__Enabled=true`), com o botão **Authorize** já configurado para o fluxo client credentials.
 
-**Em desenvolvimento**, rode a API e abra http://localhost:8080/swagger. Clientes de teste (definidos em `appsettings.Development.json`):
+**Em desenvolvimento**, rode a API: o Swagger UI é a página inicial (http://localhost:8080). Clientes de teste (definidos em `appsettings.Development.json`):
 
 | client_id | client_secret | Escopos |
 |---|---|---|
@@ -139,6 +139,20 @@ Sem `Auth:SigningKey` configurada, o ambiente de desenvolvimento gera uma chave 
 $secret = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
 [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($secret)))
 ```
+
+## Versionamento da API
+
+A API é versionada pelo caminho da URL com [Asp.Versioning](https://github.com/dotnet/aspnet-api-versioning). Mudanças incompatíveis viram uma nova versão; a anterior segue respondendo até a data de desligamento.
+
+| Versão | Situação | Diferença |
+|---|---|---|
+| `v1` | Descontinuada em 30/11/2026, desligamento em 30/06/2027 | Valores em centavos (`amountCents`) |
+| `v2` | Atual | Valores em reais com moeda (`amount`, `amounts.currency`) e mensagens ISO 8583 agrupadas |
+
+- Toda resposta traz `api-supported-versions` e `api-deprecated-versions`.
+- Chamadas à v1 recebem os cabeçalhos `Deprecation` (RFC 9745) e `Sunset` (RFC 8594), com `Link` para esta política.
+- O Swagger UI tem um documento OpenAPI por versão, com seletor no topo; a v1 aparece marcada como descontinuada.
+- O endpoint de token (`/api/auth/token`) é neutro em relação à versão.
 
 ## Pipelines
 

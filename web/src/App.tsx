@@ -3,8 +3,10 @@ import { Hero } from './components/Hero';
 import { ModernizationCase } from './components/ModernizationCase';
 import { Areas, BuildInfo, Contact, Education, Nav, Skills, Trajectory, VoiceProject } from './components/Sections';
 import { Simulator } from './components/Simulator';
+import { useRevealOnScroll } from './lib/motion';
 
 export default function App() {
+  useRevealOnScroll();
   return (
     <>
       <span id="top" />

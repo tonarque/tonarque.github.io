@@ -53,16 +53,16 @@ export function AuthorizerRoute() {
           ))}
         </div>
         <div className="detail" id="st-panel" role="tabpanel" aria-labelledby={`st-${sel}`} aria-live="polite">
-          <div>
+          <div key={`a${sel}`} className="swap">
             <h3>{current.name}</h3>
             <div className="k">O que acontece aqui</div>
             <p className="tx">{current.what}</p>
           </div>
-          <div>
+          <div key={`b${sel}`} className="swap" style={{ animationDelay: '60ms' }}>
             <div className="k">Minha atuação</div>
             <p className="tx">{current.mine}</p>
           </div>
-          <div>
+          <div key={`c${sel}`} className="swap" style={{ animationDelay: '120ms' }}>
             <div className="k">Tecnologias</div>
             <Chips items={current.tech} />
             <div className="pn">

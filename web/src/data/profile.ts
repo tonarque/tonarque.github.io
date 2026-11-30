@@ -167,7 +167,7 @@ export const jobs: Job[] = [
 export const coreSkills = new Set(['C#', '.NET', 'React', 'TypeScript', 'Azure', 'Oracle', 'Kubernetes', 'ISO 8583']);
 
 export const skills: { title: string; items: string[] }[] = [
-  { title: 'Back-end', items: ['C#', '.NET', 'ASP.NET Core', 'Web API', 'MVC', 'ISO 8583', 'REST / SOAP', 'OAuth2 / JWT', 'OpenAPI / Swagger', 'Dapper', 'Entity Framework', 'Code Effects'] },
+  { title: 'Back-end', items: ['C#', '.NET', 'ASP.NET Core', 'Web API', 'MVC', 'ISO 8583', 'REST / SOAP', 'OAuth2 / JWT', 'OpenAPI / Swagger', 'Versionamento de APIs', 'Dapper', 'Entity Framework', 'Code Effects'] },
   { title: 'Cloud e DevOps', items: ['Azure', 'Entra ID', 'Key Vault', 'API Management', 'Kubernetes', 'Docker', 'Azure DevOps', 'CI/CD', 'Trivy', 'Git'] },
   { title: 'Dados e operação', items: ['Oracle', 'PL/SQL', 'SQL Server', 'MySQL', 'Firebird', 'Datadog', 'Grafana', 'Performance tuning', 'Troubleshooting'] },
   { title: 'Front-end e legado', items: ['React', 'TypeScript', 'React Query', 'Material UI', 'JavaScript', 'HTML5', 'CSS3', 'Delphi', 'VB6'] },
@@ -191,12 +191,12 @@ export const buildParts: { title: string; path: string; stack: string[]; items: 
   },
   {
     title: 'API do autorizador', path: 'api/',
-    stack: ['.NET 10', 'C#', 'Minimal API', 'OpenAPI', 'JWT', 'xUnit'],
+    stack: ['.NET 10', 'C#', 'Minimal API', 'Asp.Versioning', 'OpenAPI', 'JWT', 'xUnit'],
     items: [
       'Listener TCP assíncrono que recebe mensagens ISO 8583 com cabeçalho de tamanho.',
       'Motor de regras plugável via injeção de dependência e consultas em paralelo.',
       'OAuth2 client credentials com JWT de 15 minutos, escopo por endpoint e rate limiting na emissão de tokens.',
-      'Documentação OpenAPI com Swagger UI, health checks e métricas nativas do .NET.',
+      'Versionamento por URL (v1 descontinuada, v2 atual), com um documento OpenAPI por versão no Swagger UI.',
     ],
   },
   {
@@ -215,10 +215,31 @@ export type Access = 'public' | 'scope' | 'dev' | 'network';
 /** Contrato da API do autorizador, como documentado no OpenAPI. */
 export const apiEndpoints: { method: string; path: string; access: Access; rule: string; what: string }[] = [
   { method: 'POST', path: '/api/auth/token', access: 'public', rule: 'Público, com rate limit', what: 'Troca client_id e client_secret por um JWT (OAuth2 client credentials)' },
-  { method: 'POST', path: '/api/authorizations', access: 'scope', rule: 'authorizations:write', what: 'Autoriza a compra e devolve as mensagens 0100 e 0110' },
-  { method: 'POST', path: '/api/iso8583/decode', access: 'scope', rule: 'iso8583:decode', what: 'Decodifica uma mensagem ISO 8583 crua em campos' },
-  { method: 'GET', path: '/api/catalog', access: 'scope', rule: 'catalog:read', what: 'Lista programas e produtos fictícios' },
+  { method: 'POST', path: '/api/v2/authorizations', access: 'scope', rule: 'authorizations:write', what: 'Autoriza a compra, com valores em reais e as mensagens 0100 e 0110' },
+  { method: 'POST', path: '/api/v2/iso8583/decode', access: 'scope', rule: 'iso8583:decode', what: 'Decodifica uma mensagem ISO 8583 crua em campos' },
+  { method: 'GET', path: '/api/v2/catalog', access: 'scope', rule: 'catalog:read', what: 'Lista programas e produtos fictícios' },
   { method: 'GET', path: '/health/live · /health/ready', access: 'public', rule: 'Público', what: 'Probes de liveness e readiness do Kubernetes' },
-  { method: 'GET', path: '/swagger', access: 'dev', rule: 'Só em desenvolvimento', what: 'Swagger UI com o botão Authorize já configurado' },
+  { method: 'GET', path: '/', access: 'dev', rule: 'Só em desenvolvimento', what: 'Swagger UI na página inicial, com seletor de versão e o botão Authorize' },
   { method: 'TCP', path: ':8583', access: 'network', rule: 'Rede privada', what: 'Mensagens ISO 8583 dos PDVs, protegidas por NetworkPolicy' },
+];
+
+export const apiVersions: { version: string; status: string; state: 'deprecated' | 'current'; detail: string; example: string }[] = [
+  {
+    version: 'v1', status: 'Descontinuada', state: 'deprecated',
+    detail: 'Valores em centavos. Continua respondendo até 30/06/2027, com os cabeçalhos Deprecation e Sunset em cada resposta.',
+    example: '"amountCents": 5780',
+  },
+  {
+    version: 'v2', status: 'Atual', state: 'current',
+    detail: 'Valores em reais com moeda explícita e as mensagens ISO 8583 agrupadas na resposta.',
+    example: '"amount": 57.80',
+  },
+];
+
+export const versioningPractices = [
+  'Versão no caminho da URL (/api/v1, /api/v2): explícita para o cliente e simples de rotear no gateway.',
+  'Cabeçalhos api-supported-versions e api-deprecated-versions em toda resposta.',
+  'Deprecation e Sunset (RFC 9745 e RFC 8594) avisam a data de desligamento e apontam a política.',
+  'Um documento OpenAPI por versão, com seletor no Swagger UI.',
+  'Endpoint de token neutro em relação à versão: o mesmo login serve a v1 e a v2.',
 ];
