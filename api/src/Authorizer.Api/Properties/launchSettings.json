@@ -4,7 +4,7 @@
     "Authorizer.Api": {
       "commandName": "Project",
       "launchBrowser": true,
-      "launchUrl": "api/catalog",
+      "launchUrl": "swagger",
       "applicationUrl": "http://localhost:8080",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
