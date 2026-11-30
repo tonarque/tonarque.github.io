@@ -1,5 +1,5 @@
 {
-  "// A API .NET (api/Authorizer.sln) é aberta no Visual Studio; o VS Code cobre o front-end e a infraestrutura.": "",
+  // A API .NET (api/Authorizer.sln) é aberta no Visual Studio; o VS Code cobre o front-end e a infraestrutura.
   "recommendations": [
     "vitest.explorer",
     "redhat.vscode-yaml",
