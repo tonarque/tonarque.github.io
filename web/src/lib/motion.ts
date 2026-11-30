@@ -6,7 +6,7 @@ export const prefersReducedMotion = () =>
 /** Blocos que entram com animação ao aparecer na tela. */
 const REVEAL_SELECTOR = [
   '.head2', '.side', '.arrow', '.stations', '.detail', '.sim-form', '.sim-out', '.iso',
-  '.area', '.tr', '.job', '.voice', '.sk', '.ec', '.contract', '.versioning',
+  '.car-slide', '.tr', '.voice', '.contract', '.versioning',
 ].join(',');
 
 /**
