@@ -34,6 +34,7 @@ export const modernization = {
   after: [
     'Autorizadores reescritos em .NET moderno, com processamento assíncrono e paralelo.',
     'Regras de negócio no motor Code Effects, fora do código compilado.',
+    'Cache distribuído com Redis para as consultas mais frequentes.',
     'Infraestrutura em Kubernetes, com deploy por pipelines de CI/CD.',
     'Observabilidade com Datadog e Grafana para enxergar gargalos e incidentes em produção.',
   ],
@@ -75,8 +76,8 @@ export const stations: Station[] = [
   {
     name: 'Dados', short: 'Alta volumetria',
     what: 'Consultas e gravações sobre bases grandes, com tempo previsível mesmo nos horários de pico das farmácias.',
-    mine: 'Otimização de consultas Oracle para alta volumetria, com Dapper e Entity Framework conforme o caso.',
-    tech: ['Oracle', 'PL/SQL', 'Dapper', 'Entity Framework'],
+    mine: 'Otimização de consultas Oracle para alta volumetria, com Dapper e Entity Framework conforme o caso, e cache distribuído com Redis.',
+    tech: ['Oracle', 'Redis', 'PL/SQL', 'Dapper', 'Entity Framework'],
   },
   {
     name: 'Resposta', short: 'Código 00 + telemetria',
@@ -90,7 +91,7 @@ export type IconName = 'tx' | 'perf' | 'k8s' | 'sec' | 'arq' | 'leg';
 
 export const areas: { icon: IconName; title: string; text: string; tech: string[] }[] = [
   { icon: 'tx', title: 'Sistemas transacionais', text: 'Autorizadores com ISO 8583, sockets e processamento de alta performance para milhões de transações por mês.', tech: ['ISO 8583', 'Sockets'] },
-  { icon: 'perf', title: 'Performance e concorrência', text: 'Fluxos críticos com async/await, paralelismo e tuning de consultas: respostas mais rápidas com menos recursos.', tech: ['Paralelismo', 'Oracle tuning'] },
+  { icon: 'perf', title: 'Performance e concorrência', text: 'Fluxos críticos com async/await, paralelismo, cache e tuning de consultas: respostas mais rápidas com menos recursos.', tech: ['Paralelismo', 'Redis', 'Oracle tuning'] },
   { icon: 'k8s', title: 'Kubernetes e observabilidade', text: 'Autorizadores em containers, com métricas, traces e dashboards para achar gargalos antes do cliente.', tech: ['Kubernetes', 'Datadog', 'Grafana'] },
   { icon: 'sec', title: 'Segurança e DevSecOps', text: 'Identidade com Entra ID, segredos no Key Vault, APIs no APIM e varredura de CVEs com Trivy no CI/CD.', tech: ['Entra ID', 'Trivy'] },
   { icon: 'arq', title: 'Arquitetura e liderança', text: 'Microsserviços, APIs REST e Clean Architecture, conduzindo o time nas decisões de evolução da plataforma.', tech: ['Clean Architecture', 'Tech Lead'] },
@@ -142,6 +143,7 @@ export const jobs: Job[] = [
           'Autenticação e autorização com Microsoft Entra ID; segredos no Key Vault; APIs no APIM.',
           'DevSecOps com Trivy nas pipelines de CI/CD e tratamento de CVEs.',
           'Otimização de consultas Oracle em alta volumetria e integração de legados com plataformas em Azure.',
+          'Cache distribuído com Redis nos autorizadores.',
         ],
       },
     ],
@@ -169,7 +171,7 @@ export const coreSkills = new Set(['C#', '.NET', 'React', 'TypeScript', 'Azure',
 export const skills: { title: string; items: string[] }[] = [
   { title: 'Back-end', items: ['C#', '.NET', 'ASP.NET Core', 'Web API', 'MVC', 'ISO 8583', 'REST / SOAP', 'OAuth2 / JWT', 'OpenAPI / Swagger', 'Versionamento de APIs', 'Dapper', 'Entity Framework', 'Code Effects'] },
   { title: 'Cloud e DevOps', items: ['Azure', 'Entra ID', 'Key Vault', 'API Management', 'Kubernetes', 'Docker', 'Azure DevOps', 'CI/CD', 'Trivy', 'n8n', 'Git'] },
-  { title: 'Dados e operação', items: ['Oracle', 'PL/SQL', 'SQL Server', 'MySQL', 'Firebird', 'Datadog', 'Grafana', 'Performance tuning', 'Troubleshooting'] },
+  { title: 'Dados e operação', items: ['Oracle', 'Redis', 'PL/SQL', 'SQL Server', 'MySQL', 'Firebird', 'Datadog', 'Grafana', 'Performance tuning', 'Troubleshooting'] },
   { title: 'Front-end e legado', items: ['React', 'TypeScript', 'React Query', 'Material UI', 'JavaScript', 'HTML5', 'CSS3', 'Delphi', 'VB6'] },
 ];
 
@@ -185,7 +187,8 @@ export const buildParts: { title: string; path: string; stack: string[]; items: 
     stack: ['React', 'TypeScript', 'Vite', 'Vitest'],
     items: [
       'Componentes tipados, dados do perfil separados da interface.',
-      'Codec ISO 8583 e simulador de autorização em TypeScript, com testes unitários.',
+      'Codec ISO 8583, simulador de autorização e editor de regras em TypeScript, com testes unitários.',
+      'Regras como dados (JSON) avaliadas por um interpretador seguro, sem execução de código.',
       'Build e deploy automáticos no GitHub Pages via GitHub Actions.',
     ],
   },

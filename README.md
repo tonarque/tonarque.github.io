@@ -8,7 +8,7 @@ Este repositório é o meu portfólio e também um exemplo da stack com que trab
 
 | Pasta | O que é | Stack |
 |---|---|---|
-| [`web/`](web) | O site publicado no GitHub Pages, com um simulador de autorização ISO 8583 que roda no navegador | React, TypeScript, Vite, Vitest |
+| [`web/`](web) | O site publicado no GitHub Pages, com um simulador de autorização ISO 8583 e um editor de regras de negócio que rodam no navegador | React, TypeScript, Vite, Vitest |
 | [`api/`](api) | API do autorizador: listener TCP ISO 8583, motor de regras, endpoints HTTP versionados com OAuth2/JWT e Swagger | .NET 10, C#, Minimal API, Asp.Versioning, OpenAPI, xUnit |
 | [`k8s/`](k8s) | Manifests para rodar a API em Kubernetes | Kustomize, HPA, PDB, NetworkPolicy |
 | [`.github/workflows/`](.github/workflows) | Deploy do site e pipeline da API | GitHub Actions, Docker, Trivy, GHCR |
@@ -28,6 +28,7 @@ flowchart LR
   subgraph Depois
     PDV2[PDVs] --> K8S[Autorizadores .NET<br/>em Kubernetes]
     K8S --> CE[Motor de regras<br/>Code Effects]
+    K8S --> RD[Redis<br/>cache distribuído]
     K8S -.-> OBS[Datadog + Grafana]
     CI[Pipelines CI/CD] -.-> K8S
   end
@@ -55,6 +56,8 @@ sequenceDiagram
 ```
 
 As mesmas regras e o mesmo codec existem em TypeScript (`web/src/lib`) e em C# (`api/src/Authorizer.Api`). Os testes dos dois lados usam os mesmos casos, inclusive o código de autorização esperado.
+
+No site, as regras são **dados** (JSON) editáveis num editor visual em linguagem natural: campo, operador, valor e código de recusa vêm de listas fechadas, e o interpretador (`web/src/lib/rules.ts`) ignora qualquer regra fora delas. Nada é executado como código.
 
 ## Rodando localmente
 

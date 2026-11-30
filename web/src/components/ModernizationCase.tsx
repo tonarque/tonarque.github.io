@@ -77,7 +77,10 @@ export function ModernizationCase() {
                 <div className="pods">
                   {[1, 2, 3].map((n) => <Node key={n} title=".NET" sub="Autorizador" tone="hot" />)}
                 </div>
-                <Node title="Motor de regras Code Effects" sub="Regras de negócio configuráveis" className="rules-engine" />
+                <div className="cluster-row">
+                  <Node title="Motor de regras Code Effects" sub="Regras de negócio configuráveis" className="rules-engine" />
+                  <Node title="Redis" sub="Cache distribuído" className="cache" />
+                </div>
               </div>
               <div className="rail">
                 <span className="ci">CI/CD</span><span className="obs">Datadog</span><span className="obs">Grafana</span>

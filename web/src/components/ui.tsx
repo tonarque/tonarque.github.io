@@ -25,7 +25,7 @@ const TECH_KIND: Record<string, TechKind> = {
   'C#': 'lang', '.NET': 'lang', '.NET 10': 'lang', 'ASP.NET Core': 'lang', 'Web API': 'lang', 'MVC': 'lang', 'Minimal API': 'lang',
   'TypeScript': 'lang', 'JavaScript': 'lang', 'HTML5': 'lang', 'CSS3': 'lang', 'PL/SQL': 'lang', 'Async/Await': 'lang', 'Paralelismo': 'lang',
   'React': 'ui', 'React Query': 'ui', 'Material UI': 'ui', 'Vite': 'ui',
-  'Oracle': 'data', 'Oracle tuning': 'data', 'SQL Server': 'data', 'MySQL': 'data', 'Firebird': 'data', 'Dapper': 'data', 'Entity Framework': 'data',
+  'Oracle': 'data', 'Oracle tuning': 'data', 'Redis': 'data', 'SQL Server': 'data', 'MySQL': 'data', 'Firebird': 'data', 'Dapper': 'data', 'Entity Framework': 'data',
   'Azure': 'cloud', 'Key Vault': 'cloud', 'API Management': 'cloud',
   'Docker': 'container', 'Kubernetes': 'container',
   'Azure DevOps': 'pipeline', 'CI/CD': 'pipeline', 'Git': 'pipeline', 'GitHub Actions': 'pipeline',

@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { authorize, cards, products, programs } from '../lib/authorizer';
+import { defaultRules, type RuleDef } from '../lib/rules';
+import { RuleEditor } from './RuleEditor';
 import { FIELD_SPECS, packSegments, type IsoMessage } from '../lib/iso8583';
 import { formatCents } from './ui';
 
@@ -63,25 +65,30 @@ export function Simulator() {
   const [ean, setEan] = useState(products[0]!.ean);
   const [qty, setQty] = useState(2);
   const [stan, setStan] = useState(1);
+  const [rules, setRules] = useState<RuleDef[]>(defaultRules);
 
   const product = products.find((p) => p.ean === ean) ?? products[0]!;
   const amountCents = product.priceCents * qty;
   const stanText = String(stan).padStart(6, '0');
 
   const result = useMemo(
-    () => authorize({ pan, ean, quantity: qty, amountCents, terminalId: TERMINAL, merchantId: MERCHANT }, stanText),
-    [pan, ean, qty, amountCents, stanText],
+    () => authorize({ pan, ean, quantity: qty, amountCents, terminalId: TERMINAL, merchantId: MERCHANT }, stanText, undefined, rules),
+    [pan, ean, qty, amountCents, stanText, rules],
   );
   const card = cards.find((c) => c.pan === pan);
   const program = programs.find((p) => p.id === card?.programId);
   const bump = () => setStan((s) => (s % 999999) + 1);
+  const changeRules = (next: RuleDef[]) => { setRules(next); bump(); };
+  const decisiveIndex = result.rules.findIndex((r) => r.status === 'fail');
+  const decisive = result.rules[decisiveIndex];
+  const offCount = result.rules.filter((r) => r.status === 'off').length;
 
   return (
     <section className="band surf" id="simulador">
       <div className="wrap">
         <div className="head2">
           <h2>Simule uma autorização</h2>
-          <p>Escolha cartão, medicamento e quantidade. O navegador monta a mensagem ISO 8583, o autorizador a decodifica, aplica as regras em ordem e devolve a resposta 0110. É a mesma lógica da API .NET deste repositório, aqui em TypeScript.</p>
+          <p>Escolha cartão, medicamento e quantidade, e edite as regras de negócio logo abaixo. O navegador monta a mensagem ISO 8583, o autorizador a decodifica, aplica as regras em ordem e devolve a resposta 0110.</p>
         </div>
         <div className="sim">
           <form className="sim-form" onSubmit={(e) => { e.preventDefault(); bump(); }}>
@@ -117,17 +124,16 @@ export function Simulator() {
               <div><span>Subsídio{program && result.approved ? ` (${program.discountPct}%)` : ''}</span><strong>{formatCents(result.subsidyCents)}</strong></div>
               <div className="pay"><span>Cliente paga</span><strong>{result.approved ? formatCents(result.customerPaysCents) : '—'}</strong></div>
             </div>
-            <ol className="rules">
-              {result.rules.map((r, i) => (
-                <li key={`${stanText}-${r.rule}`} className={r.status} style={{ animationDelay: `${i * 70}ms` }}>
-                  <span className="mark" aria-hidden="true">{r.status === 'ok' ? '✓' : r.status === 'fail' ? '✕' : '·'}</span>
-                  <span>{r.rule}</span>
-                  <small>{r.detail}</small>
-                </li>
-              ))}
-            </ol>
+            <p key={`d${stanText}`} className={`decision ${decisive ? 'no' : 'ok'}`}>
+              {decisive ? (
+                <>Decidido pela regra <b>{decisiveIndex + 1} · {decisive.rule}</b>. {decisive.detail}.</>
+              ) : (
+                <>Todas as regras ativas passaram{offCount > 0 ? ` (${offCount} desativada${offCount > 1 ? 's' : ''})` : ''}. Veja cada uma no editor abaixo.</>
+              )}
+            </p>
           </div>
         </div>
+        <RuleEditor rules={rules} onChange={changeRules} outcomes={result.rules} runKey={stanText} />
         <IsoViewer request={result.request} response={result.response} />
       </div>
     </section>
