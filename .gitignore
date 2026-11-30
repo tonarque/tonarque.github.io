@@ -6,7 +6,8 @@ obj/
 TestResults/
 .vs/
 .idea/
-.vscode/
+.vscode/*
+!.vscode/extensions.json
 *.user
 .DS_Store
 rendered.yaml
