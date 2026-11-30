@@ -1,0 +1,33 @@
+@api = http://localhost:8080
+
+### Autorização aprovada (Programa Viva+, 60% de subsídio)
+POST {{api}}/api/authorizations
+Content-Type: application/json
+
+{ "pan": "9990001234567890", "ean": "7890000000017", "quantity": 2, "amountCents": 5780 }
+
+### Recusa 57: produto fora do programa
+POST {{api}}/api/authorizations
+Content-Type: application/json
+
+{ "pan": "9990001234567890", "ean": "7890000000048", "quantity": 1, "amountCents": 1290 }
+
+### Recusa 62: cartão bloqueado
+POST {{api}}/api/authorizations
+Content-Type: application/json
+
+{ "pan": "9990000000001111", "ean": "7890000000017", "quantity": 1, "amountCents": 2890 }
+
+### Decodificar uma mensagem ISO 8583 crua
+POST {{api}}/api/iso8583/decode
+Content-Type: application/json
+
+{ "raw": "01007238000000C1800016999000123456789000000000000000578011291504050001231504051129PDV00042FARMACIA0000123023EAN=7890000000017;QTD=2986" }
+
+### Catálogo fictício
+GET {{api}}/api/catalog
+
+### Health checks usados pelo Kubernetes
+GET {{api}}/health/live
+###
+GET {{api}}/health/ready

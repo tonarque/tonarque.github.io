@@ -1,0 +1,12 @@
+node_modules/
+dist/
+bin/
+obj/
+*.trx
+TestResults/
+.vs/
+.idea/
+.vscode/
+*.user
+.DS_Store
+rendered.yaml

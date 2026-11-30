@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authorizer-config
+data:
+  ASPNETCORE_ENVIRONMENT: Production
+  IsoListener__Enabled: "true"
+  IsoListener__Port: "8583"
+  IsoListener__MaxConcurrentConnections: "500"
+  Logging__LogLevel__Default: Information

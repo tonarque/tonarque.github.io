@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: authorizer-api
+  labels:
+    app.kubernetes.io/name: authorizer-api
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: authorizer-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+# Tráfego ISO 8583 dos PDVs: TCP direto, sem passar pelo Ingress HTTP.
+apiVersion: v1
+kind: Service
+metadata:
+  name: authorizer-iso8583
+  labels:
+    app.kubernetes.io/name: authorizer-api
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/name: authorizer-api
+  ports:
+    - name: iso8583
+      port: 8583
+      targetPort: iso8583
+      protocol: TCP
