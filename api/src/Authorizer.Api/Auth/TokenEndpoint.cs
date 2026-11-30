@@ -88,7 +88,10 @@ public static class TokenAuthentication
 
     public static IEndpointRouteBuilder MapTokenEndpoint(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/api/auth/token", IssueTokenAsync)
+        // Neutro em relação à versão: o mesmo endpoint de token serve a v1 e a v2.
+        app.NewVersionedApi("Auth")
+            .MapPost("/api/auth/token", IssueTokenAsync)
+            .IsApiVersionNeutral()
             .AllowAnonymous()
             .RequireRateLimiting(TokenRateLimitPolicy)
             .Accepts<TokenRequest>("application/x-www-form-urlencoded")

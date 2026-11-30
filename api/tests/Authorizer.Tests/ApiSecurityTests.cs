@@ -19,15 +19,19 @@ public sealed class AuthorizerApiFactory : WebApplicationFactory<Program>
     {
         ArgumentNullException.ThrowIfNull(builder);
         builder.UseEnvironment("Development");
-        builder.ConfigureTestServices(services => services.PostConfigure<IsoListenerOptions>(o => o.Enabled = false));
+        builder.ConfigureTestServices(services =>
+        {
+            services.PostConfigure<IsoListenerOptions>(o => o.Enabled = false);
+            services.PostConfigure<AuthOptions>(o => o.TokenRequestsPerMinute = 100);
+        });
     }
 }
 
 public class ApiSecurityTests(AuthorizerApiFactory factory) : IClassFixture<AuthorizerApiFactory>
 {
     private static readonly Uri TokenUrl = new("/api/auth/token", UriKind.Relative);
-    private static readonly Uri CatalogUrl = new("/api/catalog", UriKind.Relative);
-    private static readonly Uri AuthorizationsUrl = new("/api/authorizations", UriKind.Relative);
+    private static readonly Uri CatalogUrl = new("/api/v2/catalog", UriKind.Relative);
+    private static readonly Uri AuthorizationsUrl = new("/api/v2/authorizations", UriKind.Relative);
 
     [Fact]
     public async Task Catalogo_SemToken_Retorna401()
@@ -42,7 +46,7 @@ public class ApiSecurityTests(AuthorizerApiFactory factory) : IClassFixture<Auth
     [Fact]
     public async Task Token_ComCredenciaisValidas_LiberaOCatalogo()
     {
-        using var client = await CreateAuthenticatedClientAsync("pdv-demo", "pdv-demo-secret");
+        using var client = await TestAuth.CreateClientAsync(factory, "pdv-demo", "pdv-demo-secret");
 
         using var response = await client.GetAsync(CatalogUrl);
 
@@ -104,7 +108,7 @@ public class ApiSecurityTests(AuthorizerApiFactory factory) : IClassFixture<Auth
     [Fact]
     public async Task Autorizacao_ComTokenSemOEscopo_Retorna403()
     {
-        using var client = await CreateAuthenticatedClientAsync("catalog-reader", "catalog-reader-secret");
+        using var client = await TestAuth.CreateClientAsync(factory, "catalog-reader", "catalog-reader-secret");
 
         using var response = await client.PostAsJsonAsync(AuthorizationsUrl, SampleAuthorization());
 
@@ -114,14 +118,14 @@ public class ApiSecurityTests(AuthorizerApiFactory factory) : IClassFixture<Auth
     [Fact]
     public async Task Autorizacao_ComOEscopoCorreto_AprovaATransacao()
     {
-        using var client = await CreateAuthenticatedClientAsync("pdv-demo", "pdv-demo-secret");
+        using var client = await TestAuth.CreateClientAsync(factory, "pdv-demo", "pdv-demo-secret");
 
         using var response = await client.PostAsJsonAsync(AuthorizationsUrl, SampleAuthorization());
-        var body = await response.Content.ReadFromJsonAsync<AuthorizeHttpResponse>();
+        var body = await response.Content.ReadFromJsonAsync<AuthorizeV2Response>();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.True(body?.Result.Approved);
-        Assert.Equal("00", body?.Result.ResponseCode);
+        Assert.True(body?.Approved);
+        Assert.Equal("00", body?.ResponseCode);
     }
 
     [Fact]
@@ -139,7 +143,7 @@ public class ApiSecurityTests(AuthorizerApiFactory factory) : IClassFixture<Auth
     {
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync(new Uri("/openapi/v1.json", UriKind.Relative));
+        using var response = await client.GetAsync(new Uri("/openapi/v2.json", UriKind.Relative));
         var document = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -149,19 +153,21 @@ public class ApiSecurityTests(AuthorizerApiFactory factory) : IClassFixture<Auth
     }
 
     [Fact]
-    public async Task SwaggerUi_EstaDisponivelEmDesenvolvimento()
+    public async Task SwaggerUi_EhAPaginaInicialEmDesenvolvimento()
     {
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync(new Uri("/swagger/index.html", UriKind.Relative));
+        using var response = await client.GetAsync(new Uri("/index.html", UriKind.Relative));
+        var html = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("swagger-ui", html, StringComparison.Ordinal);
     }
 
-    private static AuthorizeHttpRequest SampleAuthorization() =>
-        new("9990001234567890", "7890000000017", 2, 5780, "PDV00042", "FARMACIA0000123");
+    private static AuthorizeV2Request SampleAuthorization() =>
+        new("9990001234567890", "7890000000017", 2, 57.80m, "PDV00042", "FARMACIA0000123");
 
-    private static FormUrlEncodedContent TokenForm(string? clientId, string? secret, string? scope)
+    internal static FormUrlEncodedContent TokenForm(string? clientId, string? secret, string? scope)
     {
         var fields = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
         if (clientId is not null)
@@ -181,12 +187,18 @@ public class ApiSecurityTests(AuthorizerApiFactory factory) : IClassFixture<Auth
 
         return new FormUrlEncodedContent(fields);
     }
+}
 
-    private async Task<HttpClient> CreateAuthenticatedClientAsync(string clientId, string secret)
+/// <summary>Obtém um token pelo endpoint real e devolve um HttpClient já autenticado.</summary>
+internal static class TestAuth
+{
+    private static readonly Uri TokenUrl = new("/api/auth/token", UriKind.Relative);
+
+    public static async Task<HttpClient> CreateClientAsync(AuthorizerApiFactory factory, string clientId, string secret)
     {
         string? accessToken;
         using (var tokenClient = factory.CreateClient())
-        using (var form = TokenForm(clientId, secret, null))
+        using (var form = ApiSecurityTests.TokenForm(clientId, secret, null))
         using (var response = await tokenClient.PostAsync(TokenUrl, form))
         {
             response.EnsureSuccessStatusCode();

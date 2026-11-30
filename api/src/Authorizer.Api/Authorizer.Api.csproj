@@ -2,11 +2,15 @@
   <PropertyGroup>
     <RootNamespace>Authorizer.Api</RootNamespace>
     <AssemblyName>Authorizer.Api</AssemblyName>
+    <AssemblyTitle>Authorizer API</AssemblyTitle>
+    <Description>Autorizador de PBM com ISO 8583. Obtenha um token em /api/auth/token (OAuth2 client credentials) e use o botão Authorize.</Description>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Authorizer.Tests" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Asp.Versioning.Http" Version="10.2.3" />
+    <PackageReference Include="Asp.Versioning.OpenApi" Version="10.2.3" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />

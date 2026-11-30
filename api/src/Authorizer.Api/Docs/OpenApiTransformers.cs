@@ -5,7 +5,7 @@ using Microsoft.OpenApi;
 
 namespace Authorizer.Api.Docs;
 
-/// <summary>Descreve a API e o esquema OAuth2 (client credentials) usado pelo botão "Authorize" do Swagger UI.</summary>
+/// <summary>Adiciona o esquema OAuth2 (client credentials) usado pelo botão "Authorize" do Swagger UI.</summary>
 public sealed class OAuth2DocumentTransformer : IOpenApiDocumentTransformer
 {
     public const string SchemeId = "oauth2";
@@ -13,13 +13,6 @@ public sealed class OAuth2DocumentTransformer : IOpenApiDocumentTransformer
     public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(document);
-        document.Info = new OpenApiInfo
-        {
-            Title = "Authorizer API",
-            Version = "v1",
-            Description = "Autorizador de PBM com ISO 8583. Obtenha um token em /api/auth/token (OAuth2 client credentials) e use o botão Authorize.",
-        };
-
         document.Components ??= new OpenApiComponents();
         document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
         document.Components.SecuritySchemes[SchemeId] = new OpenApiSecurityScheme
