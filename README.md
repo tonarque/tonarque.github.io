@@ -9,7 +9,7 @@ Este repositório é o meu portfólio e também um exemplo da stack com que trab
 | Pasta | O que é | Stack |
 |---|---|---|
 | [`web/`](web) | O site publicado no GitHub Pages, com um simulador de autorização ISO 8583 que roda no navegador | React, TypeScript, Vite, Vitest |
-| [`api/`](api) | API do autorizador: listener TCP ISO 8583, motor de regras e endpoints HTTP | .NET 8, C#, Minimal API, xUnit |
+| [`api/`](api) | API do autorizador: listener TCP ISO 8583, motor de regras e endpoints HTTP | .NET 10, C#, Minimal API, xUnit |
 | [`k8s/`](k8s) | Manifests para rodar a API em Kubernetes | Kustomize, HPA, PDB, NetworkPolicy |
 | [`.github/workflows/`](.github/workflows) | Deploy do site e pipeline da API | GitHub Actions, Docker, Trivy, GHCR |
 

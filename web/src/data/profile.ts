@@ -191,7 +191,7 @@ export const buildParts: { title: string; path: string; stack: string[]; items: 
   },
   {
     title: 'API do autorizador', path: 'api/',
-    stack: ['.NET 8', 'C#', 'Minimal API', 'xUnit'],
+    stack: ['.NET 10', 'C#', 'Minimal API', 'xUnit'],
     items: [
       'Listener TCP assíncrono que recebe mensagens ISO 8583 com cabeçalho de tamanho.',
       'Motor de regras plugável via injeção de dependência e consultas em paralelo.',
