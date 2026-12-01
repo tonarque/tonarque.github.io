@@ -178,7 +178,7 @@ export const skills: { title: string; items: string[] }[] = [
 export const education = [
   { kind: 'Graduação', title: 'Bacharelado em Tecnologia de Sistemas de Computação', detail: 'Universidade Metodista de Piracicaba · 2017 – 2021' },
   { kind: 'Certificação', title: 'Docker: criando e gerenciando containers', detail: 'Alura · jun 2023' },
-  { kind: 'Idiomas', title: 'Português nativo · Inglês avançado', detail: 'Documentação, leitura técnica e reuniões' },
+  { kind: 'Idiomas', title: 'Português nativo · Inglês básico', detail: 'Leitura de documentação técnica; conversação e reuniões ainda em desenvolvimento' },
 ];
 
 export const buildParts: { title: string; path: string; stack: string[]; items: string[] }[] = [

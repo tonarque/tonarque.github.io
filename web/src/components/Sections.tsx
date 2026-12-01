@@ -209,7 +209,7 @@ export function Education() {
   return (
     <section className="band surf" id="formacao">
       <div className="wrap">
-        <div className="head2"><h2>Formação e idiomas</h2><p>Formação em tecnologia, aprendizado contínuo e inglês para o dia a dia técnico.</p></div>
+        <div className="head2"><h2>Formação e idiomas</h2><p>Formação em tecnologia, aprendizado contínuo e inglês para leitura técnica.</p></div>
         <Carousel label="Formação e idiomas" per={3} perMd={2} perSm={1.12}>
           {education.map((e) => <div className="ec" key={e.kind}><div className="k">{e.kind}</div><p>{e.title}</p><small>{e.detail}</small></div>)}
         </Carousel>
